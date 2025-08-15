@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyses - Dashboard Financier</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .analytics-header {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .analytics-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .analytics-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            transition: var(--transition);
+        }
+
+        .analytics-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .analytics-card h3 {
+            color: var(--gray-700);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .analytics-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--gray-900);
+            margin-bottom: 5px;
+        }
+
+        .analytics-change {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .analytics-change.positive {
+            color: var(--success-color);
+        }
+
+        .analytics-change.negative {
+            color: var(--danger-color);
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            color: var(--gray-800);
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chart-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--gray-300);
+            background: var(--white);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8rem;
+        }
+
+        .chart-btn:hover,
+        .chart-btn.active {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+
+        .chart-container {
+            height: 350px;
+            position: relative;
+        }
+
+        .insights-panel {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .insights-title {
+            color: var(--gray-800);
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+
+        .insight-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .insight-item:last-child {
+            border-bottom: none;
+        }
+
+        .insight-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .insight-icon.info {
+            background: var(--info-color);
+        }
+
+        .insight-icon.warning {
+            background: var(--warning-color);
+        }
+
+        .insight-icon.success {
+            background: var(--success-color);
+        }
+
+        .insight-icon.danger {
+            background: var(--danger-color);
+        }
+
+        .insight-content h4 {
+            color: var(--gray-800);
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .insight-content p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .trends-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .trends-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .trend-card {
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            transition: var(--transition);
+        }
+
+        .trend-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .trend-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .trend-title {
+            color: var(--gray-800);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .trend-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--gray-900);
+            margin-bottom: 10px;
+        }
+
+        .trend-chart {
+            height: 60px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .trend-line {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            clip-path: polygon(0 100%, 20% 80%, 40% 90%, 60% 60%, 80% 70%, 100% 40%, 100% 100%);
+        }
+
+        .comparison-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .comparison-title {
+            color: var(--gray-800);
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .comparison-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--gray-300);
+            background: var(--white);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .toggle-btn:hover,
+        .toggle-btn.active {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+
+        .comparison-chart {
+            height: 300px;
+            position: relative;
+        }
+
+        .export-section {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .export-title {
+            color: var(--gray-800);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+
+        .export-description {
+            color: var(--gray-600);
+            margin-bottom: 20px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .export-btn.pdf {
+            background: var(--danger-color);
+            color: var(--white);
+        }
+
+        .export-btn.excel {
+            background: var(--success-color);
+            color: var(--white);
+        }
+
+        .export-btn.csv {
+            background: var(--info-color);
+            color: var(--white);
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        @media (max-width: 1024px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .trends-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .trends-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-chart-line"></i>
+                <span>FinDash</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Accueil</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="transactions.html" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transactions</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="budget.html" class="nav-link">
+                        <i class="fas fa-piggy-bank"></i>
+                        <span>Budget</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="analytics.html" class="nav-link active">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analyses</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="settings.html" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <header class="page-header">
+                <h1>Analyses Financières</h1>
+                <p>Analysez vos tendances et obtenez des insights financiers</p>
+            </header>
+
+            <div class="analytics-header">
+                <div class="analytics-summary">
+                    <div class="analytics-card">
+                        <h3>Croissance Mensuelle</h3>
+                        <div class="analytics-value">+12.5%</div>
+                        <div class="analytics-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +2.3% vs mois dernier
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Taux d'Épargne</h3>
+                        <div class="analytics-value">28.4%</div>
+                        <div class="analytics-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +1.8% vs mois dernier
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Dépenses Moyennes</h3>
+                        <div class="analytics-value">1,850,000</div>
+                        <div class="analytics-change negative">
+                            <i class="fas fa-arrow-down"></i>
+                            -5.2% vs mois dernier
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Rentabilité</h3>
+                        <div class="analytics-value">+18.7%</div>
+                        <div class="analytics-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            +3.1% vs mois dernier
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="chart-section">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Évolution des Finances</h3>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-period="6months">6 mois</button>
+                            <button class="chart-btn" data-period="1year">1 an</button>
+                            <button class="chart-btn" data-period="2years">2 ans</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mainAnalyticsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="insights-panel">
+                    <h3 class="insights-title">Insights Financiers</h3>
+                    <div class="insight-item">
+                        <div class="insight-icon success">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Objectif Atteint</h4>
+                            <p>Votre taux d'épargne de 28.4% dépasse l'objectif de 25% fixé pour cette année.</p>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-icon warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Attention Dépenses</h4>
+                            <p>Les dépenses en loisirs ont augmenté de 15% ce mois. Surveillez ce poste de dépenses.</p>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-icon info">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Opportunité d'Investissement</h4>
+                            <p>Avec votre épargne actuelle, vous pourriez investir 2,000,000 FCFA en actions.</p>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-icon danger">
+                            <i class="fas fa-times"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h4>Budget Dépassé</h4>
+                            <p>La catégorie logement a dépassé son budget de 20%. Réajustez vos allocations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="trends-section">
+                <h3 style="margin-bottom: 20px; color: var(--gray-800);">Tendances par Catégorie</h3>
+                <div class="trends-grid">
+                    <div class="trend-card">
+                        <div class="trend-header">
+                            <span class="trend-title">Alimentation</span>
+                            <span style="color: var(--success-color); font-weight: 500;">+8.2%</span>
+                        </div>
+                        <div class="trend-value">450,000 FCFA</div>
+                        <div class="trend-chart">
+                            <div class="trend-line"></div>
+                        </div>
+                    </div>
+                    <div class="trend-card">
+                        <div class="trend-header">
+                            <span class="trend-title">Transport</span>
+                            <span style="color: var(--danger-color); font-weight: 500;">-12.5%</span>
+                        </div>
+                        <div class="trend-value">180,000 FCFA</div>
+                        <div class="trend-chart">
+                            <div class="trend-line"></div>
+                        </div>
+                    </div>
+                    <div class="trend-card">
+                        <div class="trend-header">
+                            <span class="trend-title">Logement</span>
+                            <span style="color: var(--gray-600); font-weight: 500;">0%</span>
+                        </div>
+                        <div class="trend-value">1,200,000 FCFA</div>
+                        <div class="trend-chart">
+                            <div class="trend-line"></div>
+                        </div>
+                    </div>
+                    <div class="trend-card">
+                        <div class="trend-header">
+                            <span class="trend-title">Loisirs</span>
+                            <span style="color: var(--danger-color); font-weight: 500;">+15.3%</span>
+                        </div>
+                        <div class="trend-value">60,000 FCFA</div>
+                        <div class="trend-chart">
+                            <div class="trend-line"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <div class="comparison-header">
+                    <h3 class="comparison-title">Comparaison Annuelle</h3>
+                    <div class="comparison-toggle">
+                        <button class="toggle-btn active" data-type="income">Revenus</button>
+                        <button class="toggle-btn" data-type="expenses">Dépenses</button>
+                        <button class="toggle-btn" data-type="savings">Épargne</button>
+                    </div>
+                </div>
+                <div class="comparison-chart">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+
+            <div class="export-section">
+                <h3 class="export-title">Exporter vos Données</h3>
+                <p class="export-description">Générez des rapports détaillés de vos finances pour analyse approfondie</p>
+                <div class="export-buttons">
+                    <button class="export-btn pdf">
+                        <i class="fas fa-file-pdf"></i>
+                        Rapport PDF
+                    </button>
+                    <button class="export-btn excel">
+                        <i class="fas fa-file-excel"></i>
+                        Données Excel
+                    </button>
+                    <button class="export-btn csv">
+                        <i class="fas fa-file-csv"></i>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Script spécifique à la page analytics
+        document.addEventListener('DOMContentLoaded', function() {
+            setupAnalyticsCharts();
+            setupAnalyticsInteractions();
+        });
+
+        function setupAnalyticsCharts() {
+            // Graphique principal d'analyse
+            const mainCtx = document.getElementById('mainAnalyticsChart');
+            if (mainCtx) {
+                new Chart(mainCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+                        datasets: [{
+                            label: 'Revenus',
+                            data: [2500000, 2650000, 2800000, 2950000, 3100000, 3250000, 3200000, 3350000, 3500000, 3650000, 3800000, 3950000],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }, {
+                            label: 'Dépenses',
+                            data: [1800000, 1850000, 1900000, 1950000, 2000000, 2050000, 2000000, 2050000, 2100000, 2150000, 2200000, 2250000],
+                            borderColor: '#dc3545',
+                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }, {
+                            label: 'Épargne',
+                            data: [700000, 800000, 900000, 1000000, 1100000, 1200000, 1200000, 1300000, 1400000, 1500000, 1600000, 1700000],
+                            borderColor: '#ffc107',
+                            backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        return `${context.dataset.label}: ${context.parsed.y.toLocaleString()} FCFA`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    color: '#e9ecef',
+                                    borderDash: [5, 5]
+                                },
+                                ticks: {
+                                    callback: (value) => {
+                                        return `${(value / 1000000).toFixed(1)}M`;
+                                    }
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+            }
+
+            // Graphique de comparaison
+            const comparisonCtx = document.getElementById('comparisonChart');
+            if (comparisonCtx) {
+                new Chart(comparisonCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['2022', '2023', '2024'],
+                        datasets: [{
+                            label: 'Revenus',
+                            data: [28000000, 32000000, 39500000],
+                            backgroundColor: '#28a745',
+                            borderColor: '#28a745',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        return `${context.parsed.y.toLocaleString()} FCFA`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    color: '#e9ecef'
+                                },
+                                ticks: {
+                                    callback: (value) => {
+                                        return `${(value / 1000000).toFixed(0)}M`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function setupAnalyticsInteractions() {
+            // Contrôles du graphique principal
+            const chartBtns = document.querySelectorAll('.chart-btn');
+            chartBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    chartBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    updateMainChart(this.dataset.period);
+                });
+            });
+
+            // Contrôles de comparaison
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+            toggleBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    toggleBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    updateComparisonChart(this.dataset.type);
+                });
+            });
+
+            // Boutons d'export
+            const exportBtns = document.querySelectorAll('.export-btn');
+            exportBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.classList.contains('pdf') ? 'PDF' : 
+                               this.classList.contains('excel') ? 'Excel' : 'CSV';
+                    exportData(type);
+                });
+            });
+        }
+
+        function updateMainChart(period) {
+            // Mise à jour du graphique principal selon la période
+            const chart = Chart.getChart('mainAnalyticsChart');
+            if (!chart) return;
+
+            let labels, revenueData, expenseData, savingsData;
+
+            switch (period) {
+                case '6months':
+                    labels = ['Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+                    revenueData = [3200000, 3350000, 3500000, 3650000, 3800000, 3950000];
+                    expenseData = [2000000, 2050000, 2100000, 2150000, 2200000, 2250000];
+                    savingsData = [1200000, 1300000, 1400000, 1500000, 1600000, 1700000];
+                    break;
+                case '1year':
+                    labels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+                    revenueData = [2500000, 2650000, 2800000, 2950000, 3100000, 3250000, 3200000, 3350000, 3500000, 3650000, 3800000, 3950000];
+                    expenseData = [1800000, 1850000, 1900000, 1950000, 2000000, 2050000, 2000000, 2050000, 2100000, 2150000, 2200000, 2250000];
+                    savingsData = [700000, 800000, 900000, 1000000, 1100000, 1200000, 1200000, 1300000, 1400000, 1500000, 1600000, 1700000];
+                    break;
+                case '2years':
+                    labels = ['2022', '2023', '2024'];
+                    revenueData = [28000000, 32000000, 39500000];
+                    expenseData = [20000000, 22000000, 22500000];
+                    savingsData = [8000000, 10000000, 17000000];
+                    break;
+            }
+
+            chart.data.labels = labels;
+            chart.data.datasets[0].data = revenueData;
+            chart.data.datasets[1].data = expenseData;
+            chart.data.datasets[2].data = savingsData;
+
+            chart.update('active');
+        }
+
+        function updateComparisonChart(type) {
+            // Mise à jour du graphique de comparaison selon le type
+            const chart = Chart.getChart('comparisonChart');
+            if (!chart) return;
+
+            let data, backgroundColor, borderColor;
+
+            switch (type) {
+                case 'income':
+                    data = [28000000, 32000000, 39500000];
+                    backgroundColor = '#28a745';
+                    borderColor = '#28a745';
+                    break;
+                case 'expenses':
+                    data = [20000000, 22000000, 22500000];
+                    backgroundColor = '#dc3545';
+                    borderColor = '#dc3545';
+                    break;
+                case 'savings':
+                    data = [8000000, 10000000, 17000000];
+                    backgroundColor = '#ffc107';
+                    borderColor = '#ffc107';
+                    break;
+            }
+
+            chart.data.datasets[0].data = data;
+            chart.data.datasets[0].backgroundColor = backgroundColor;
+            chart.data.datasets[0].borderColor = borderColor;
+
+            chart.update('active');
+        }
+
+        function exportData(type) {
+            // Simulation d'export de données
+            const data = {
+                period: 'Décembre 2024',
+                totalRevenue: '39,500,000 FCFA',
+                totalExpenses: '22,500,000 FCFA',
+                totalSavings: '17,000,000 FCFA',
+                savingsRate: '28.4%',
+                categories: [
+                    { name: 'Alimentation', amount: '450,000 FCFA', percentage: '2.0%' },
+                    { name: 'Transport', amount: '180,000 FCFA', percentage: '0.8%' },
+                    { name: 'Logement', amount: '1,200,000 FCFA', percentage: '5.3%' },
+                    { name: 'Factures', amount: '180,000 FCFA', percentage: '0.8%' },
+                    { name: 'Loisirs', amount: '60,000 FCFA', percentage: '0.3%' },
+                    { name: 'Santé', amount: '30,000 FCFA', percentage: '0.1%' },
+                    { name: 'Éducation', amount: '200,000 FCFA', percentage: '0.9%' },
+                    { name: 'Autres', amount: '110,000 FCFA', percentage: '0.5%' }
+                ]
+            };
+
+            if (type === 'PDF') {
+                alert('Génération du rapport PDF en cours...\n\nRapport financier pour ' + data.period + '\n' +
+                      'Revenus totaux: ' + data.totalRevenue + '\n' +
+                      'Dépenses totales: ' + data.totalExpenses + '\n' +
+                      'Épargne totale: ' + data.totalSavings + '\n' +
+                      'Taux d\'épargne: ' + data.savingsRate);
+            } else if (type === 'Excel') {
+                alert('Export Excel en cours...\n\nFichier Excel généré avec succès!\n' +
+                      'Contient toutes vos données financières organisées par catégorie et période.');
+            } else if (type === 'CSV') {
+                alert('Export CSV en cours...\n\nFichier CSV généré avec succès!\n' +
+                      'Format compatible avec Excel, Google Sheets et autres outils d\'analyse.');
+            }
+        }
+
+        // Mise à jour en temps réel des insights
+        setInterval(() => {
+            updateInsights();
+        }, 30000);
+
+        function updateInsights() {
+            // Simulation de mise à jour des insights
+            const insights = document.querySelectorAll('.insight-item');
+            insights.forEach((insight, index) => {
+                setTimeout(() => {
+                    insight.style.opacity = '0.7';
+                    setTimeout(() => {
+                        insight.style.opacity = '1';
+                    }, 300);
+                }, index * 100);
+            });
+        }
+    </script>
+</body>
+</html>
